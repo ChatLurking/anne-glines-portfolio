@@ -1,4 +1,148 @@
+:root {
+  --cloth: #f2f4f1;
+  --ink: #1e2333;
+  --ink-soft: #4a5063;
+  --teal: #127c6e;
+  --rose: #d4436b;
+  --grid: #dce1da;
+
+  font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--cloth);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+}
+
+#root {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--teal);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+a:hover {
+  color: var(--rose);
+}
+
+:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 3px;
+}
+
+/* Hero */
+.hero {
+  padding: 4rem 0 3rem;
+}
+
+.stitched {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  margin-left: -1rem;
+}
+
+.aida-hole {
+  fill: var(--grid);
+}
+
+.stitch line {
+  stroke: var(--teal);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 10;
+  stroke-dashoffset: 10;
+  animation: stitch 0.25s ease-out forwards;
+  animation-delay: inherit;
+}
+
+.stitch line:last-child {
+  stroke: color-mix(in srgb, var(--teal) 85%, black);
+  animation-duration: 0.35s;
+}
+
+@keyframes stitch {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stitch line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+.lede {
+  font-size: 1.35rem;
+  line-height: 1.45;
+  max-width: 32ch;
+  margin-top: 1.5rem;
+}
+
+/* Sections */
+main section {
+  padding: 3rem 0;
+  border-top: 2px dashed var(--grid);
+}
+
+.about {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.about img {
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+@media (min-width: 640px) {
+  .about {
+    grid-template-columns: 160px 1fr;
+    align-items: start;
+  }
+}
+
+footer {
+  padding: 2rem 0 3rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
 }
