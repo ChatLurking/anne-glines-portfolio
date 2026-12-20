@@ -76,38 +76,47 @@ a:hover {
   width: 100%;
   max-width: 34rem;
   height: auto;
-  margin-left: -1rem;
 }
 
-.aida-hole {
-  fill: var(--grid);
+.loop {
+  --yarn: #e3e7e1;
+  --yarn-shade: #cfd6cd;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: loop 0.3s ease-out forwards;
 }
 
-.stitch line {
-  stroke: var(--teal);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 10;
-  stroke-dashoffset: 10;
-  animation: stitch 0.25s ease-out forwards;
-  animation-delay: inherit;
+.loop-letter {
+  --yarn: var(--teal);
+  --yarn-shade: color-mix(in srgb, var(--teal) 60%, black);
 }
 
-.stitch line:last-child {
-  stroke: color-mix(in srgb, var(--teal) 85%, black);
-  animation-duration: 0.35s;
+.loop .yarn {
+  fill: var(--yarn);
+  stroke: var(--yarn-shade);
+  stroke-width: 0.7;
 }
 
-@keyframes stitch {
+.loop .hole {
+  fill: var(--yarn-shade);
+}
+
+@keyframes loop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stitch line {
+  .loop {
     animation: none;
-    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 

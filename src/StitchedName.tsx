@@ -1,4 +1,5 @@
-// 5x7 bitmap letters, stitched as cross-stitch X's on an aida-cloth grid.
+// 5x7 bitmap letters, worked as a tapestry crochet swatch: every cell is a loop, the letters
+// in teal yarn and the background in a pale one.
 const GLYPHS: Record<string, string[]> = {
   A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
   N: ['#...#', '#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#'],
@@ -15,27 +16,51 @@ if (import.meta.env.DEV) {
 }
 
 const CELL = 10
-const PAD = 2 // empty cells of cloth around the stitching
+const PAD = 2 // background rows and columns around the letters
+const BUILD_SECONDS = 1.4
 
-function stitches(lines: string[]) {
-  const out: { x: number; y: number }[] = []
+function letterCells(lines: string[]) {
+  const filled = new Set<string>()
   lines.forEach((word, li) =>
     [...word].forEach((ch, ci) =>
       GLYPHS[ch].forEach((row, ry) =>
         [...row].forEach((c, rx) => {
-          if (c === '#') out.push({ x: PAD + ci * 6 + rx, y: PAD + li * 9 + ry })
+          if (c === '#') filled.add(`${PAD + ci * 6 + rx},${PAD + li * 9 + ry}`)
         }),
       ),
     ),
   )
-  return out
+  return filled
 }
 
 export function StitchedName({ lines }: { lines: string[] }) {
   const cols = PAD * 2 + Math.max(...lines.map((l) => l.length * 6 - 1))
   const rows = PAD * 2 + lines.length * 9 - 2
-  const all = stitches(lines)
-  const maxX = Math.max(...all.map((s) => s.x))
+  const filled = letterCells(lines)
+  const loops = []
+
+  for (let y = 0; y < rows; y++) {
+    const row = rows - 1 - y // crochet is worked from the bottom up
+    for (let x = 0; x < cols; x++) {
+      const pos = row % 2 === 0 ? x : cols - 1 - x // turning at the end of each row
+      const delay = ((row * cols + pos) / (rows * cols)) * BUILD_SECONDS
+      const cx = x * CELL + CELL / 2
+      const cy = y * CELL + CELL / 2
+      loops.push(
+        <g
+          key={`${x},${y}`}
+          className={filled.has(`${x},${y}`) ? 'loop loop-letter' : 'loop'}
+          style={{ animationDelay: `${delay}s` }}
+        >
+          {/* rows lean alternately, like stitches worked back and forth */}
+          <g transform={`rotate(${y % 2 ? 14 : -14} ${cx} ${cy})`}>
+            <ellipse className='yarn' cx={cx} cy={cy} rx={4.6} ry={5.8} />
+            <ellipse className='hole' cx={cx} cy={cy + 0.4} rx={1.5} ry={2.6} />
+          </g>
+        </g>,
+      )
+    }
+  }
 
   return (
     <svg
@@ -44,26 +69,7 @@ export function StitchedName({ lines }: { lines: string[] }) {
       role='img'
       aria-label={lines.join(' ')}
     >
-      <defs>
-        <pattern id='aida' width={CELL} height={CELL} patternUnits='userSpaceOnUse'>
-          <circle cx='0' cy='0' r='0.9' className='aida-hole' />
-        </pattern>
-      </defs>
-      <rect width='100%' height='100%' fill='url(#aida)' />
-      {all.map(({ x, y }) => {
-        const x0 = x * CELL + 1.5
-        const y0 = y * CELL + 1.5
-        const x1 = x0 + CELL - 3
-        const y1 = y0 + CELL - 3
-        // stitch left to right, row by row of letters, like working across the cloth
-        const delay = `${(x / maxX) * 1.2 + y * 0.01}s`
-        return (
-          <g key={`${x}-${y}`} style={{ animationDelay: delay }} className='stitch'>
-            <line x1={x0} y1={y1} x2={x1} y2={y0} />
-            <line x1={x0} y1={y0} x2={x1} y2={y1} />
-          </g>
-        )
-      })}
+      {loops}
     </svg>
   )
 }
