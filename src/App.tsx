@@ -3,8 +3,40 @@ import type { ReactNode } from 'react'
 import { StitchedName } from './StitchedName'
 import { StreamerCard } from './StreamerCard'
 import { CardStack } from './CardStack'
+import tourRoom from './assets/tour-collection-room.webp'
+import tourComplete from './assets/tour-collection-complete.webp'
 
 const projects: { title: string; body: string; demo: ReactNode }[] = [
+  {
+    title: 'Tour Collection, Teamfight Tactics Set 19',
+    demo: (
+      <>
+        <figure>
+          <img
+            src={tourRoom}
+            alt='A cozy bedroom with a pegboard of keepsakes, a desk, posters and a guitar.'
+            width={1080}
+            height={579}
+            loading='lazy'
+          />
+          <figcaption>The Tour Collection room.</figcaption>
+        </figure>
+        <figure>
+          <img
+            src={tourComplete}
+            alt='The room filled with collectibles, a memory journal tracker and a reward track completed at 360 of 360.'
+            width={1080}
+            height={498}
+            loading='lazy'
+          />
+          <figcaption>A completed collection, with every milestone reward claimed.</figcaption>
+        </figure>
+      </>
+    ),
+    body: `I was tech lead for the Tour Collection in Set 19 of Teamfight Tactics. As players
+      progress through the set, their room fills with collectibles and they earn rewards at
+      each milestone.`,
+  },
   {
     title: 'Animated streamer card',
     demo: <StreamerCard />,
@@ -16,7 +48,7 @@ const projects: { title: string; body: string; demo: ReactNode }[] = [
   {
     title: 'Card stack',
     demo: <CardStack />,
-    body: `A prototype for flipping through a stack of cards one at a time. Next flings the top
+    body: `A prototype I built at Dapper Labs for flipping through a stack of cards one at a time. Next flings the top
       card up and out of the way, and it rejoins the back of the stack. Press Next to try it.`,
   },
 ]
@@ -29,8 +61,8 @@ export default function App() {
           <StitchedName lines={['ANNE', 'GLINES']} />
         </h1>
         <p className='lede'>
-          Game developer in Los Angeles. I make game UI run fast and build the services behind
-          player progression.
+          Senior Software Engineer at Riot Games in Los Angeles, working on Teamfight Tactics. I
+          make game UI run fast and build the services behind player progression.
         </p>
       </header>
 
@@ -41,10 +73,10 @@ export default function App() {
             <img src={headshot} alt='Anne Glines' width={160} height={160} />
             <div>
               <p>
-                I started out as a full stack web engineer and found my way into game development.
-                Now I work in both custom game engines and Unreal Engine, focused on UI performance
-                and on the services that power progression features. My backend work is in Go
-                and Java.
+                I started out as a full stack web engineer and found my way into game development,
+                and I'm now on Teamfight Tactics at Riot Games. I've worked in both custom game
+                engines and Unreal Engine, focused on UI performance and on the services that power
+                progression features. My backend work is in Go and Java.
               </p>
               <p>
                 My web background is React and TypeScript on the frontend, and Node.js on the
