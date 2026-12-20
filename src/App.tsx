@@ -2,6 +2,7 @@ import headshot from './assets/headshot.jpg'
 import type { ReactNode } from 'react'
 import { StitchedName } from './StitchedName'
 import { StreamerCard } from './StreamerCard'
+import { CardStack } from './CardStack'
 
 const projects: { title: string; body: string; demo: ReactNode }[] = [
   {
@@ -12,6 +13,12 @@ const projects: { title: string; body: string; demo: ReactNode }[] = [
       profile and one that opened a menu over the card. Hovering showed a stream thumbnail;
       opening the menu pushed the thumbnail out of the way, and closing it pushed the menu
       back down. Hover over or tap the card below, then open its menu.`,
+  },
+  {
+    title: 'Card stack',
+    demo: <CardStack />,
+    body: `A prototype for browsing dapps one card at a time. Next flings the top card up and
+      out of the way to reveal the one underneath, and the card rejoins the back of the deck.`,
   },
 ]
 

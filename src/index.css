@@ -299,6 +299,73 @@ main section {
   }
 }
 
+/* Card stack demo */
+.card-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.cs-deck {
+  position: relative;
+  width: 230px; /* card plus room for the cards peeking out behind it */
+  height: 218px;
+}
+
+.cs-card {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200px;
+  height: 200px;
+  overflow: clip;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px -10px rgb(30 35 51 / 0.5);
+  transition: transform 0.3s ease-out;
+}
+
+.cs-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.5rem 0.75rem;
+  background: rgb(255 255 255 / 0.85);
+  font-weight: 700;
+}
+
+.cs-fly {
+  animation: cs-fly 0.4s ease-in forwards;
+}
+
+@keyframes cs-fly {
+  to {
+    transform: translate(40px, -40px);
+    opacity: 0;
+  }
+}
+
+.card-stack button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.45rem 1.2rem;
+  color: white;
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-card {
+    transition: none;
+  }
+
+  /* kept but near-instant: the card only moves to the back when its animation ends */
+  .cs-fly {
+    animation-duration: 0.01s;
+  }
+}
+
 footer {
   padding: 2rem 0 3rem;
   color: var(--ink-soft);
