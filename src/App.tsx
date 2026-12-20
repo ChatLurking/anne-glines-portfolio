@@ -32,6 +32,12 @@ const projects: {
       work is being reused in later sets.`,
   },
   {
+    title: 'Battle pass and progression migration to Unreal Engine, Teamfight Tactics',
+    body: `I was tech lead for moving Teamfight Tactics' battle passes and progression into
+      Unreal Engine. With 2 engineers, 2 visual designers and a motion graphics artist, we
+      brought every existing battle pass feature over from Hextech into Unreal.`,
+  },
+  {
     title: 'Animated streamer card',
     demo: <StreamerCard />,
     body: `A rebuild of a card animation I made at Popdog. The original showed a streamer's
