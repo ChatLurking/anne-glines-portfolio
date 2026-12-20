@@ -80,8 +80,7 @@ export default function App() {
               </p>
               <p>
                 My web background is React and TypeScript on the frontend, and Node.js on the
-                backend in Express or AWS Lambda APIs. I've also shipped C#, Ruby on Rails and
-                Elixir with Absinthe.
+                backend in Express or AWS Lambda APIs. I've also shipped C#, Rails and Elixir.
               </p>
               <p>
                 Away from the keyboard I play video games with friends, and I cross-stitch, crochet
