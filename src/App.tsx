@@ -3,36 +3,10 @@ import type { ReactNode } from 'react'
 import { StitchedName } from './StitchedName'
 import { StreamerCard } from './StreamerCard'
 import { CardStack } from './CardStack'
-import tourRoom from './assets/tour-collection-room.webp'
-import tourComplete from './assets/tour-collection-complete.webp'
 
-const projects: { title: string; body: string; demo: ReactNode }[] = [
+const projects: { title: string; body: string; demo?: ReactNode }[] = [
   {
     title: 'Tour Collection, Teamfight Tactics Set 19',
-    demo: (
-      <>
-        <figure>
-          <img
-            src={tourRoom}
-            alt='A cozy bedroom with a pegboard of keepsakes, a desk, posters and a guitar.'
-            width={1080}
-            height={579}
-            loading='lazy'
-          />
-          <figcaption>The Tour Collection room.</figcaption>
-        </figure>
-        <figure>
-          <img
-            src={tourComplete}
-            alt='The room filled with collectibles, a memory journal tracker and a reward track completed at 360 of 360.'
-            width={1080}
-            height={498}
-            loading='lazy'
-          />
-          <figcaption>A completed collection, with every milestone reward claimed.</figcaption>
-        </figure>
-      </>
-    ),
     body: `I was tech lead for the Tour Collection in Set 19 of Teamfight Tactics. As players
       progress through the set, their room fills with collectibles and they earn rewards at
       each milestone.`,
@@ -96,7 +70,7 @@ export default function App() {
             <article key={p.title} className='project'>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
-              <div className='demo'>{p.demo}</div>
+              {p.demo && <div className='demo'>{p.demo}</div>}
             </article>
           ))}
         </section>
