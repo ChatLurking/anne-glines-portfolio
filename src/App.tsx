@@ -17,7 +17,7 @@ const projects: { title: string; body: string; demo: ReactNode }[] = [
   {
     title: 'Card stack',
     demo: <CardStack />,
-    body: `A prototype for browsing dapps one card at a time. Next flings the top card up and
+    body: `A prototype for browsing a deck of cards one at a time. Next flings the top card up and
       out of the way to reveal the one underneath, and the card rejoins the back of the deck.`,
   },
 ]

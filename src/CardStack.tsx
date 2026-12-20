@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
 const CARDS = [
-  { name: 'Dapp One', color: '#127c6e' },
-  { name: 'Dapp Two', color: '#d4436b' },
-  { name: 'Dapp Three', color: '#3d5a99' },
-  { name: 'Dapp Four', color: '#c9861a' },
+  { name: 'Card One', color: '#127c6e' },
+  { name: 'Card Two', color: '#d4436b' },
+  { name: 'Card Three', color: '#3d5a99' },
+  { name: 'Card Four', color: '#c9861a' },
 ]
 
 // Next flings the top card up and away; when its animation ends it rejoins the back of the deck.
