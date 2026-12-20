@@ -38,13 +38,13 @@ export default function App() {
           <h2 id='work'>Work</h2>
           {/* index keys are safe: these lists are static and never reorder */}
           {projects.map((p, i) => (
-            <article key={i} className='project'>
+            <article key={`project-name-${i}`} className='project'>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
-              {p.details && (
+              {p.details.length > 0 && (
                 <ul>
                   {p.details.map((d, j) => (
-                    <li key={j}>{d}</li>
+                    <li key={`detail-${i}-${j}`}>{d}</li>
                   ))}
                 </ul>
               )}
