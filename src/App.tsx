@@ -1,5 +1,19 @@
 import headshot from './assets/headshot.jpg'
+import type { ReactNode } from 'react'
 import { StitchedName } from './StitchedName'
+import { StreamerCard } from './StreamerCard'
+
+const projects: { title: string; body: string; demo: ReactNode }[] = [
+  {
+    title: 'Animated streamer card',
+    demo: <StreamerCard />,
+    body: `A mock-up of an animation I built at Popdog. The original card showed a live
+      streamer's avatar, live status, viewer count and game, with two buttons: one to their
+      profile and one that opened a menu over the card. Hovering showed a stream thumbnail;
+      opening the menu pushed the thumbnail out of the way, and closing it pushed the menu
+      back down. Hover over or tap the card below, then open its menu.`,
+  },
+]
 
 export default function App() {
   return (
@@ -36,6 +50,17 @@ export default function App() {
               </p>
             </div>
           </div>
+        </section>
+
+        <section aria-labelledby='work'>
+          <h2 id='work'>Work</h2>
+          {projects.map((p) => (
+            <article key={p.title} className='project'>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+              <div className='demo'>{p.demo}</div>
+            </article>
+          ))}
         </section>
 
         <section aria-labelledby='contact'>

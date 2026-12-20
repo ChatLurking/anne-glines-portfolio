@@ -141,6 +141,164 @@ main section {
   }
 }
 
+.project + .project {
+  margin-top: 2.5rem;
+}
+
+.project .demo {
+  display: grid;
+  place-items: center;
+  padding: 2.5rem 1rem;
+  border: 2px solid var(--grid);
+  border-radius: 8px;
+  background: radial-gradient(var(--grid) 1px, transparent 1.2px) 0 0 / 12px 12px;
+}
+
+/* Streamer card demo */
+.streamer-card {
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  position: relative;
+  width: 220px;
+  height: 240px;
+  overflow: clip; /* hidden would still let focus scroll the off-card panels into view */
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--grid);
+  box-shadow: 0 6px 20px -10px rgb(30 35 51 / 0.35);
+  font-size: 0.85rem;
+}
+
+.streamer-card button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  color: var(--ink);
+  background: var(--cloth);
+}
+
+.streamer-card button:hover {
+  background: var(--grid);
+}
+
+.sc-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 1.5rem;
+  text-align: center;
+}
+
+.sc-body p {
+  margin: 0;
+}
+
+.sc-avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.6rem;
+  border-radius: 50%;
+  border: 3px solid var(--rose);
+  background: var(--teal);
+  color: white;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.sc-name {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.sc-meta,
+.sc-game {
+  color: var(--ink-soft);
+}
+
+.sc-dot {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--rose);
+}
+
+.sc-actions {
+  position: absolute;
+  inset: auto 0 12px;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sc-thumb {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 150px;
+  background:
+    linear-gradient(160deg, transparent 55%, rgb(30 35 51 / 0.45)),
+    repeating-linear-gradient(45deg, #1a8d7d 0 14px, #127c6e 14px 28px);
+  transform: translateY(-100%);
+  transition: transform 0.35s var(--spring);
+  z-index: 1;
+}
+
+.sc-live {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: var(--rose);
+  color: white;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.sc-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1rem 1.5rem;
+  background: var(--ink);
+  transform: translateY(100%);
+  transition: transform 0.35s var(--spring);
+}
+
+.sc-menu button {
+  background: rgb(255 255 255 / 0.08);
+  color: white;
+}
+
+.sc-menu button:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.streamer-card[data-thumb='shown'] .sc-thumb,
+.streamer-card[data-menu='open'] .sc-menu {
+  transform: translateY(0);
+}
+
+/* the menu arrives first, then the thumbnail gives way, so it reads as being pushed */
+.streamer-card[data-menu='open'] .sc-thumb {
+  transition-delay: 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-thumb,
+  .sc-menu {
+    transition: none;
+  }
+}
+
 footer {
   padding: 2rem 0 3rem;
   color: var(--ink-soft);
