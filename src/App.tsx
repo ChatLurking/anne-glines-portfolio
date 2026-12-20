@@ -4,12 +4,34 @@ import { StitchedName } from './StitchedName'
 import { StreamerCard } from './StreamerCard'
 import { CardStack } from './CardStack'
 
-const projects: { title: string; body: string; demo?: ReactNode }[] = [
+const projects: {
+  title: string
+  body: string
+  details?: string[]
+  result?: string
+  demo?: ReactNode
+}[] = [
   {
     title: 'Tour Collection, Teamfight Tactics Set 19',
-    body: `I was tech lead for the Tour Collection in Set 19 of Teamfight Tactics. As players
-      progress through the set, their room fills with collectibles and they earn rewards at
-      each milestone.`,
+    body: `I was tech lead for the Tour Collection: a customizable room that fills with
+      collectibles as players progress through the set. I led it from first idea to launch with
+      3 engineers, a visual designer, a UX designer, 2 game designers and a motion graphics
+      artist. I owned the architecture, planning, breaking up the work and code reviews, and
+      worked with teams across Riot, including central services, branding and comms.`,
+    details: [
+      `Kept the screen within its memory budget despite about 300 illustrations and 20 music
+        tracks, by optimizing art before it reached the engine and building on what Unreal
+        optimizes for us.`,
+      `Tested on minimum-spec mobile devices throughout development to catch problems early.`,
+      `Worked with motion graphics and visual design so animated and static items can fill the
+        same customizable room slot.`,
+      `Rewrote the in-game mission tracking system to load close to 2,000 missions per player
+        in a game, up from about 15, to support the 1,500 missions that feed the progression
+        track.`,
+      `Built everything from scratch, since we had just switched game engines.`,
+    ],
+    result: `It shipped on time with no launch issues, players responded well, and much of the
+      work is being reused in later sets.`,
   },
   {
     title: 'Animated streamer card',
@@ -22,8 +44,9 @@ const projects: { title: string; body: string; demo?: ReactNode }[] = [
   {
     title: 'Card stack',
     demo: <CardStack />,
-    body: `A prototype I built at Dapper Labs for flipping through a stack of cards one at a time. Next flings the top
-      card up and out of the way, and it rejoins the back of the stack. Press Next to try it.`,
+    body: `A prototype I built at Dapper Labs for flipping through a stack of cards one at a
+      time. Next flings the top card up and out of the way, and it rejoins the back of the
+      stack. Press Next to try it.`,
   },
 ]
 
@@ -70,6 +93,14 @@ export default function App() {
             <article key={p.title} className='project'>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
+              {p.details && (
+                <ul>
+                  {p.details.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              )}
+              {p.result && <p>{p.result}</p>}
               {p.demo && <div className='demo'>{p.demo}</div>}
             </article>
           ))}
