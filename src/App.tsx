@@ -36,14 +36,15 @@ export default function App() {
 
         <section aria-labelledby='work'>
           <h2 id='work'>Work</h2>
-          {projects.map((p) => (
-            <article key={p.title} className='project'>
+          {/* index keys are safe: these lists are static and never reorder */}
+          {projects.map((p, i) => (
+            <article key={i} className='project'>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
               {p.details && (
                 <ul>
-                  {p.details.map((d) => (
-                    <li key={d}>{d}</li>
+                  {p.details.map((d, j) => (
+                    <li key={j}>{d}</li>
                   ))}
                 </ul>
               )}
