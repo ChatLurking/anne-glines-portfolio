@@ -35,7 +35,17 @@ const projects: {
     title: 'Battle pass and progression migration to Unreal Engine, Teamfight Tactics',
     body: `I was tech lead for moving Teamfight Tactics' battle passes and progression into
       Unreal Engine. With 2 engineers, 2 visual designers and a motion graphics artist, we
-      brought every existing battle pass feature over from Hextech into Unreal.`,
+      brought every existing battle pass feature over from the Hextech Engine into Unreal.`,
+    details: [
+      `Planned the engineering work and helped plan the visual design and motion graphics
+        work.`,
+      `Onboarded engineers, visual designers and our motion graphics artist to Unreal and the
+        new TFT codebase.`,
+      `Taught the team when something belongs in code and when in Blueprints, to keep the UI
+        running smoothly.`,
+      `Built custom Unreal widgets, including a more robust virtualized list that supports
+        multiple view models and renders a different widget for each.`,
+    ],
   },
   {
     title: 'Animated streamer card',
