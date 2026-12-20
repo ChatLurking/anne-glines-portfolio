@@ -133,23 +133,6 @@ main section {
   border-top: 2px dashed var(--grid);
 }
 
-.about {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.about img {
-  border-radius: 12px;
-  object-fit: cover;
-}
-
-@media (min-width: 640px) {
-  .about {
-    grid-template-columns: 160px 1fr;
-    align-items: start;
-  }
-}
-
 .project + .project {
   margin-top: 2.5rem;
 }

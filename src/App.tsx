@@ -1,4 +1,3 @@
-import headshot from './assets/headshot.jpg'
 import type { ReactNode } from 'react'
 import { StitchedName } from './StitchedName'
 import { StreamerCard } from './StreamerCard'
@@ -80,25 +79,20 @@ export default function App() {
       <main>
         <section aria-labelledby='about'>
           <h2 id='about'>About</h2>
-          <div className='about'>
-            <img src={headshot} alt='Anne Glines' width={160} height={160} />
-            <div>
-              <p>
-                I started out as a full stack web engineer and found my way into game development,
-                and I'm now on Teamfight Tactics at Riot Games. I've worked in both custom game
-                engines and Unreal Engine, focused on UI performance and on the services that power
-                progression features. My backend work is in Go and Java.
-              </p>
-              <p>
-                My web background is React and TypeScript on the frontend, and Node.js on the
-                backend in Express or AWS Lambda APIs. I've also shipped C#, Rails and Elixir.
-              </p>
-              <p>
-                Away from the keyboard I play video games with friends, and I cross-stitch, crochet
-                and knit.
-              </p>
-            </div>
-          </div>
+          <p>
+            I started out as a full stack web engineer and found my way into game development, and
+            I'm now on Teamfight Tactics at Riot Games. I've worked in both custom game engines and
+            Unreal Engine, focused on UI performance and on the services that power progression
+            features. My backend work is in Go and Java.
+          </p>
+          <p>
+            My web background is React and TypeScript on the frontend, and Node.js on the backend in
+            Express or AWS Lambda APIs. I've also shipped C#, Rails and Elixir.
+          </p>
+          <p>
+            Away from the keyboard I play video games with friends, and I cross-stitch, crochet and
+            knit.
+          </p>
         </section>
 
         <section aria-labelledby='work'>
