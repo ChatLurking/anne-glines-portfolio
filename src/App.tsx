@@ -8,17 +8,16 @@ const projects: { title: string; body: string; demo: ReactNode }[] = [
   {
     title: 'Animated streamer card',
     demo: <StreamerCard />,
-    body: `A mock-up of an animation I built at Popdog. The original card showed a live
-      streamer's avatar, live status, viewer count and game, with two buttons: one to their
-      profile and one that opened a menu over the card. Hovering showed a stream thumbnail;
-      opening the menu pushed the thumbnail out of the way, and closing it pushed the menu
-      back down. Hover over or tap the card below, then open its menu.`,
+    body: `A rebuild of a card animation I made at Popdog. The original showed a streamer's
+      avatar, live status, viewer count and game, with buttons for their profile and a menu.
+      Hovering slid in a stream thumbnail; opening the menu pushed it away, and closing the menu
+      let the thumbnail push it back down. Hover over or tap the card, then open its menu.`,
   },
   {
     title: 'Card stack',
     demo: <CardStack />,
-    body: `A prototype for browsing a deck of cards one at a time. Next flings the top card up and
-      out of the way to reveal the one underneath, and the card rejoins the back of the deck.`,
+    body: `A prototype for flipping through a stack of cards one at a time. Next flings the top
+      card up and out of the way, and it rejoins the back of the stack. Press Next to try it.`,
   },
 ]
 
@@ -32,7 +31,8 @@ export default function App() {
         <p className='lede'>
           Game developer in Los Angeles. I make game UI run fast and build the services behind
           player progression.
-        </p>      </header>
+        </p>
+      </header>
 
       <main>
         <section aria-labelledby='about'>
@@ -43,12 +43,12 @@ export default function App() {
               <p>
                 I started out as a full stack web engineer and found my way into game development.
                 Now I work in both custom game engines and Unreal Engine, focused on UI performance
-                and on the services that power progression features. On the backend I ship in Go
+                and on the services that power progression features. My backend work is in Go
                 and Java.
               </p>
               <p>
                 My web background is React and TypeScript on the frontend, and Node.js on the
-                backend in Express or AWS Lambda APIs. I've also shipped C#, Ruby on Rails, and
+                backend in Express or AWS Lambda APIs. I've also shipped C#, Ruby on Rails and
                 Elixir with Absinthe.
               </p>
               <p>
