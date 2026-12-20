@@ -19,16 +19,14 @@ const projects: {
       artist. I owned the architecture, planning, breaking up the work and code reviews, and
       worked with teams across Riot, including central services, branding and comms.`,
     details: [
-      `Kept the screen within its memory budget despite about 300 illustrations and 20 music
-        tracks, by optimizing art before it reached the engine and building on what Unreal
+      `Kept the screen within its memory budget despite hundreds of illustrations and a full
+        soundtrack, by optimizing art before it reached the engine and building on what Unreal
         optimizes for us.`,
       `Tested on minimum-spec mobile devices throughout development to catch problems early.`,
       `Worked with motion graphics and visual design so animated and static items can fill the
         same customizable room slot.`,
-      `Rewrote the in-game mission tracking system to load close to 2,000 missions per player
-        in a game, up from about 15, to support the 1,500 missions that feed the progression
-        track.`,
-      `Built everything from scratch, since we had just switched game engines.`,
+      `Rewrote the in-game mission tracking system to load orders of magnitude more missions
+        per player in a game, to support the missions that feed the progression track.`,
     ],
     result: `It shipped on time with no launch issues, players responded well, and much of the
       work is being reused in later sets.`,
