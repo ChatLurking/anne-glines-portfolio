@@ -68,6 +68,7 @@ export default function App() {
     <>
       <header className='hero'>
         <h1>
+          <span className='visually-hidden'>Anne Glines</span>
           <StitchedName lines={['ANNE', 'GLINES']} />
         </h1>
         <p className='lede'>
@@ -124,7 +125,8 @@ export default function App() {
         </section>
       </main>
 
-      <footer>© {new Date().getFullYear()} Anne Glines</footer>
+      {/* the year is baked in at build time and may be a year behind until the next deploy */}
+      <footer suppressHydrationWarning>© {new Date().getFullYear()} Anne Glines</footer>
     </>
   )
 }

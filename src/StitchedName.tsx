@@ -66,8 +66,7 @@ export function StitchedName({ lines }: { lines: string[] }) {
     <svg
       className='stitched'
       viewBox={`0 0 ${cols * CELL} ${rows * CELL}`}
-      role='img'
-      aria-label={lines.join(' ')}
+      aria-hidden='true' // the heading's real text sits beside it, visually hidden
     >
       {loops}
     </svg>
