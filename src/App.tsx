@@ -41,13 +41,13 @@ export default function App() {
             <article key={`project-name-${i}`} className='project'>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
-              {p.details.length > 0 && (
+              {p.details?.length ? (
                 <ul>
                   {p.details.map((d, j) => (
                     <li key={`detail-${i}-${j}`}>{d}</li>
                   ))}
                 </ul>
-              )}
+              ) : null}
               {p.result && <p>{p.result}</p>}
               {p.demo && <div className='demo'>{p.demo}</div>}
             </article>
