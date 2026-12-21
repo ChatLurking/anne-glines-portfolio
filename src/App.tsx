@@ -1,7 +1,14 @@
+import { useEffect, useState } from 'react'
 import { StitchedName } from './StitchedName'
 import { projects } from './projects'
 
 export default function App() {
+  // Filled in after load so the address never appears in the prerendered HTML, where
+  // scrapers that don't run JavaScript would find it. Base64 because the minifier folds plain
+  // string joins (even String.fromCharCode) back into the full address in the bundle.
+  const [email, setEmail] = useState<string | null>(null)
+  useEffect(() => setEmail(atob('YW5uZWdsaW5lc0BnbWFpbC5jb20=')), [])
+
   return (
     <>
       <header className='hero'>
@@ -58,7 +65,7 @@ export default function App() {
           <h2 id='contact'>Contact</h2>
           <p>
             The quickest way to reach me is{' '}
-            <a href='mailto:anneglines@gmail.com'>anneglines@gmail.com</a>. I'm also on{' '}
+            {email ? <a href={`mailto:${email}`}>{email}</a> : 'by email'}. I'm also on{' '}
             <a href='https://www.linkedin.com/in/anne-glines-874064aa/'>LinkedIn</a>.
           </p>
         </section>
