@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crochet Sweatshop</title>
+  <base href="/games/crochet/"> <!-- so the files load with or without a trailing slash -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="day">Day 1</h1>
+      <span id="count"></span>
+      <span id="clock"></span>
+    </header>
+    <div id="shelf" aria-hidden="true"></div>
+    <p id="instructions" role="status"></p>
+
+    <div id="stage" aria-hidden="true">
+      <svg id="plushie" viewBox="0 0 120 140"></svg>
+      <div id="bar">
+        <div id="target"></div>
+        <div id="pulled-yarn"></div>
+        <div id="hook"></div>
+        <div id="pattern"></div>
+      </div>
+      <svg id="strand" viewBox="0 0 320 260">
+        <path id="strand-path" stroke="#142824"/>
+        <path id="strand-yarn" stroke="#f0719a" stroke-width="4"/>
+        <circle id="strand-goal" r="13" fill="#ffc94d"/>
+        <circle id="strand-bead" r="9" fill="#fff" stroke="#2b2118" stroke-width="3"/>
+        <text id="start-label" x="4">START →</text>
+        <text id="end-label" x="316" text-anchor="end">→ END</text>
+      </svg>
+    </div>
+
+    <p id="message" role="status"></p>
+    <div class="buttons">
+      <button id="left"></button>
+      <button id="right"></button>
+    </div>
+    <label class="meter">Wrist strain <progress id="strain" max="100"></progress></label>
+    <label class="meter" id="worker"><span id="worker-label"></span> <progress id="worker-progress" max="1"></progress></label>
+  </main>
+
+  <div id="memo" role="dialog" aria-modal="true" aria-labelledby="memo-title">
+    <div>
+      <h2 id="memo-title"></h2>
+      <p id="memo-body"></p>
+      <table id="memo-payslip"></table>
+      <div id="memo-choices"></div>
+      <button id="memo-button"></button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
