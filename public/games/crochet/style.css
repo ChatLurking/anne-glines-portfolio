@@ -43,6 +43,8 @@ h1 { font-size: 20px; margin: 0; }
 #shelf { display: flex; gap: 4px; height: 62px; border-bottom: 8px solid #8a5a34; }
 #shelf svg { flex: 1 1 0; min-width: 0; max-width: 46px; height: 54px; }
 
+#order { margin: 0; text-align: center; font-weight: bold; color: var(--gold); }
+
 /* Text heights are reserved so the buttons never move mid-play. */
 #instructions, #message { text-align: center; margin: 0; }
 #instructions { min-height: 2.9em; }

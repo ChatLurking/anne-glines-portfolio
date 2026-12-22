@@ -1,4 +1,5 @@
 const CRAMP_SECONDS = 3;
+const CRAMP_LIMIT = 12; // per run, then your wrists retire
 const SWITCH_SECONDS = 0.6; // pause between plushies, so a leftover tap does not count
 const STRAIN_RECOVERY = 5; // per second
 
@@ -49,6 +50,7 @@ function drawBar(hook, target) {
 //
 // Looks:    rows, color(row, plushieIndex), extras(fill), face
 // Text:     instructions, buttons, announcement (shown the day it is introduced)
+// Orders:   rushSeconds (time allowed by a rush order)
 // Play:     start() returns the state kept in game.minigame
 //           press(side) / release() / cancel() handle the buttons; side is 0 left, 1 right
 //           update(seconds) runs every frame
@@ -58,6 +60,7 @@ const bear = {
   instructions: 'Bear: tap as the hook crosses the pink.',
   buttons: ['Stitch'],
   stitchesNeeded: 12,
+  rushSeconds: 12,
   strainPerStitch: 6,
 
   rows: [4, 6, 7, 7, 6, 4, 6, 6, 4].map(centeredRow),
@@ -105,6 +108,7 @@ const octopus = {
   instructions: 'Octopus: hold to pull yarn, let go in the pink.',
   buttons: ['Hold to pull'],
   stitchesNeeded: 10,
+  rushSeconds: 10,
   strainPerStitch: 3,
 
   rows: [...[4, 6, 7, 7, 7, 6].map(centeredRow), LEG_COLUMNS, LEG_COLUMNS, LEG_COLUMNS, LEG_COLUMNS],
@@ -152,6 +156,7 @@ const bee = {
   instructions: 'Bee: follow the pattern, left to right.',
   buttons: ['← Gold', 'Brown →'],
   stitchesNeeded: 20,
+  rushSeconds: 10,
   strainPerStitch: 2.5,
 
   rows: [3, 5, 6, 6, 6, 6, 5, 3].map(centeredRow),
@@ -187,6 +192,7 @@ const elephant = {
   announcement: 'elephants. Add stuffing until they nearly fill the dashed box, then sew them up. Overstuff one and it bursts. A really plump one soothes your wrists.',
   instructions: 'Elephant: fill the dashed box, then sew it up.',
   buttons: ['Stuff', 'Sew up'],
+  rushSeconds: 6,
   strainPerHandful: 2.5,
   strainPerMistake: 5,
   strainRelief: 10,
@@ -216,7 +222,7 @@ const elephant = {
     state.fullness += elephant.randomHandful(game.strain);
     if (state.fullness > 1) {
       state.fullness = 0.5;
-      recordWork('It burst a seam!', elephant.strainPerMistake);
+      recordMistake('It burst a seam!', elephant.strainPerMistake);
     } else {
       recordWork('', elephant.strainPerHandful);
     }
@@ -230,7 +236,7 @@ const elephant = {
       finishPlushie('Plushie finished!', elephant.strainPerHandful);
     } else {
       state.fullness = Math.max(0, state.fullness - 0.1);
-      recordWork('Too floppy. It leaks.', elephant.strainPerMistake);
+      recordMistake('Too floppy. It leaks.', elephant.strainPerMistake);
     }
   },
 
@@ -252,6 +258,7 @@ const cat = {
   instructions: 'Cat: drag anywhere to guide the yarn from start to end.',
   buttons: ['Drag'], // never seen, but keeps the button row its usual height
   stitchesNeeded: 3, // strands
+  rushSeconds: 12,
   strainPerStitch: 12,
   strainPerSnag: 8,
   arrowKeySpeed: 150, // strand units per second
@@ -357,7 +364,7 @@ const cat = {
 
   snag() {
     game.minigame = cat.start();
-    recordWork('Snagged! Try a new strand.', cat.strainPerSnag);
+    recordMistake('Snagged! Try a new strand.', cat.strainPerSnag);
   },
 
   freeStrand() {
@@ -396,7 +403,7 @@ const cat = {
   },
 };
 
-// ---- Orders and quotas ----
+// ---- Quotas ----
 
 // Each day introduces the next type in this list. Day 1 starts with the first two.
 const PLUSHIES = { octopus, bear, bee, elephant, cat };
@@ -411,6 +418,46 @@ function plushieNameFor(day, index) {
 // Overachieving raises tomorrow's quota: that is the central joke and the central choice.
 const nextQuota = (quota, made) => Math.max(quota, made) + 1;
 
+// ---- Special orders: one per day, for a bonus ----
+
+const FIRST_ORDER_DAY = 2;
+const orderBonus = day => 6 + day * 2;
+
+const rushSecondsLeft = () => Math.ceil(currentPlushie().rushSeconds - game.plushieSeconds);
+
+const ORDER_KINDS = {
+  flawless: {
+    describe: name => `flawless ${name}`,
+    isPossible: () => game.plushieMistakes === 0,
+  },
+  rush: {
+    describe: name => `${name} in ${isMakingOrder() ? rushSecondsLeft() : PLUSHIES[name].rushSeconds}s`,
+    isPossible: () => rushSecondsLeft() > 0,
+  },
+};
+
+// Asks for one of the first plushies of the day, so there is always a chance to fill it.
+function randomOrder() {
+  if (game.day < FIRST_ORDER_DAY) return null;
+  const index = Math.floor(Math.random() * Math.min(game.quota, 3));
+  return {
+    plushieName: plushieNameFor(game.day, index),
+    kind: Math.random() < 0.5 ? 'flawless' : 'rush',
+    filled: false,
+  };
+}
+
+const isMakingOrder = () => game.plushieName === game.order.plushieName;
+const orderIsPossible = () => ORDER_KINDS[game.order.kind].isPossible();
+const canFillOrder = () => game.order && !game.order.filled && isMakingOrder() && orderIsPossible();
+
+function orderStatus({ plushieName, kind, filled }) {
+  const bonus = `+${formatMoney(orderBonus(game.day))}`;
+  if (filled) return `Order filled! ${bonus}`;
+  if (isMakingOrder() && !orderIsPossible()) return `Order missed on this ${plushieName}.`;
+  return `Order: ${ORDER_KINDS[kind].describe(plushieName)} ${bonus}`;
+}
+
 // ---- Money ----
 
 const STARTING_SAVINGS = 16; // covers day 1 even if nothing gets made
@@ -422,10 +469,11 @@ const rentFor = day => 4 + day * 9;
 const deductionFor = day => 2 + day;
 const formatMoney = amount => amount < 0 ? `-$${-amount}` : `$${amount}`;
 
-function payslipFor(day, made, quota, worker) {
+function payslipFor({ day, quota, worker, order }, made) {
   const lines = [{ label: `Plushies made: ${made}`, amount: made * PAY_PER_PLUSHIE }];
   const extra = made - quota;
   if (extra > 0) lines.push({ label: `Overtime, ${extra} extra`, amount: extra * OVERTIME_BONUS });
+  if (order?.filled) lines.push({ label: 'Special order', amount: orderBonus(day) });
   lines.push({ label: DEDUCTIONS[(day - 1) % DEDUCTIONS.length], amount: -deductionFor(day) });
   if (worker) lines.push({ label: `${worker.name}'s wage`, amount: -wageFor(day, worker) });
   lines.push({ label: 'Rent', amount: -rentFor(day) });
@@ -445,15 +493,15 @@ const TREATMENTS = {
     description: 'Steady work, and time to rest.',
     speed: 1, wageShare: 1, strain: -40, patience: 1,
   },
-  cut: {
-    label: 'Cut their wage',
-    description: 'Half pay. Call it a smile shortfall. They will slow down, and could quit.',
-    speed: 0.8, wageShare: 0.5, strain: 0, patience: -1,
+  dock: {
+    label: 'Dock their wage',
+    description: 'No pay at all. Call it a smile shortfall. They will slow down, and could quit.',
+    speed: 0.8, wageShare: 0, strain: 0, patience: -1,
   },
   push: {
     label: 'Push them harder',
-    description: 'Half as many bears again. Their wrists will pay for it.',
-    speed: 1.5, wageShare: 1, strain: 40, patience: 0,
+    description: 'Twice as many bears. Their wrists will pay for it.',
+    speed: 2, wageShare: 1, strain: 40, patience: 0,
   },
 };
 
@@ -464,6 +512,7 @@ function hireWorker() {
     strain: 0, // at 100 their wrists give out
     patience: FULL_PATIENCE, // at 0 they quit
     bearProgress: 0, // 0 to 1
+    fairNights: 0, // in a row
   };
   game.workersHired++;
 }
@@ -482,8 +531,7 @@ function updateWorker(seconds) {
   if (worker.bearProgress < 1) return;
   worker.bearProgress = 0;
   game.workerMade++;
-  game.totalMade++;
-  byId('message').textContent = quotaJustMet() ? QUOTA_MET_MESSAGE : `${worker.name} finished a bear.`;
+  byId('message').textContent = countPlushie(`${worker.name} finished a bear.`);
   draw();
 }
 
@@ -491,6 +539,12 @@ function updateWorker(seconds) {
 function settleWorker() {
   const { worker } = game;
   if (!worker) return null;
+  if (worker.treatment === 'fair') {
+    worker.fairNights++;
+  } else {
+    worker.fairNights = 0;
+    game.cruelNights++;
+  }
   const { strain, patience } = TREATMENTS[worker.treatment];
   worker.strain = Math.max(0, worker.strain + strain);
   worker.patience = Math.min(FULL_PATIENCE, worker.patience + patience);
@@ -516,8 +570,8 @@ const braceStrain = strain => game.hasBrace && strain > 0 ? strain * 0.8 : strai
 const STORE_ITEMS = [
   {
     name: 'Hire a worker',
-    description: 'They make bears until the quota is met. You pay their wage every night.',
-    price: () => 20,
+    description: 'They make bears until the quota is met. You pay their wage every night. Each replacement costs more.',
+    price: () => 20 + 10 * game.workersHired, // word gets around
     available: () => !game.worker,
     buy: hireWorker,
   },
@@ -565,6 +619,111 @@ function buyItem(item) {
   game.boughtTonight = item.name;
 }
 
+// ---- Things said once per run: the first line that applies and is still unsaid ----
+
+function pickUnsaid(lines) {
+  const line = lines.find(candidate => !game.said.has(candidate) && candidate.applies());
+  if (line) game.said.add(line);
+  return line;
+}
+
+// Management remembers what you did. Most important first.
+const NEAR_MISS_SECONDS = 5;
+
+const MANAGEMENT_REMARKS = [
+  {
+    applies: () => game.cramps >= CRAMP_LIMIT / 2,
+    text: () => `Your wrists have cramped ${game.cramps} times. At ${CRAMP_LIMIT} they retire, and so do you.`,
+  },
+  {
+    applies: () => game.warned,
+    text: () => 'You met the quota after your warning. We kept the warning, and framed a copy.',
+  },
+  {
+    applies: () => game.boughtTonight === 'Bribe the supervisor',
+    text: () => "The supervisor has a new watch. Nobody can explain today's lower quota.",
+  },
+  {
+    applies: () => game.cruelNights >= 3,
+    text: () => "You've been hard on your staff. Head office is impressed, and watching.",
+  },
+  {
+    applies: () => game.worker?.fairNights >= 2,
+    text: () => `You keep paying ${game.worker.name} in full. We're not angry, just confused.`,
+  },
+  {
+    applies: () => game.workersHired >= 2,
+    text: () => 'Another new worker? We admire how you go through them.',
+  },
+  {
+    applies: () => madeToday() >= game.quota && game.quotaMetWith <= NEAR_MISS_SECONDS,
+    text: () => 'You met the quota in the final seconds. Next time, spare us the suspense.',
+  },
+  {
+    applies: () => game.boughtTonight === 'Hot meal',
+    text: () => "We heard about last night's hot meal. Please don't describe it to the others.",
+  },
+  {
+    applies: () => game.order && !game.order.filled,
+    text: () => 'You ignored a special order. We gave the customer your name.',
+  },
+  {
+    applies: () => game.order?.filled,
+    text: () => 'A customer praised your special order. We accepted the praise on your behalf.',
+  },
+];
+
+// Each is offered once. Accepting ends the run.
+const OFFERS = [
+  {
+    applies: () => game.worker?.fairNights >= 5,
+    title: () => `${game.worker.name} has an idea`,
+    text: () => `${game.worker.name} closes the door. "You always paid me properly. The others noticed. If we all put our hooks down together, they can't replace everyone."`,
+    accept: 'Start a union',
+    warning: 'Put down your hook for good.',
+    onAccept: showUnionMemo,
+  },
+  {
+    applies: () => game.cruelNights >= 5,
+    title: () => 'A promotion',
+    text: () => 'Head office has seen how you treat people. There is an office upstairs. It has a window, facing the factory floor.',
+    accept: 'Take the job',
+    warning: 'You will never crochet again. Someone else will.',
+    onAccept: showPromotionMemo,
+  },
+];
+
+// ---- Customer reviews ----
+
+const REVIEWS_OF_TODAY = [
+  { applies: () => game.order?.filled, stars: 5, text: 'My special order was perfect. I have already lost it.' },
+  { applies: () => game.order && !game.order.filled, stars: 1, text: 'My special order never came. I hope somebody was shouted at.' },
+  { applies: () => game.worker?.treatment === 'push', stars: 4, text: 'Found a note in the stuffing: "please let me sleep". Cute touch!' },
+  { applies: () => game.worker?.treatment === 'dock', stars: 5, text: 'So cheap! How do they do it? Please do not tell me.' },
+  { applies: () => game.worker?.treatment === 'fair', stars: 3, text: 'My bear looks happy. Unsettling. Is it planning something?' },
+  { applies: () => game.strain >= 60, stars: 1, text: 'The plushie looks tired. I have a job for that.' },
+  { applies: () => game.mistakesToday >= 6, stars: 2, text: 'One leg fell off. My daughter says it is free now.' },
+  { applies: () => game.made > 0 && game.mistakesToday === 0, stars: 4, text: 'Not one bad stitch. Must be a machine. I prefer handmade.' },
+  { applies: () => madeToday() > game.quota, stars: 5, text: 'Arrived early! Does anybody there ever go home?' },
+];
+const GENERAL_REVIEWS = [
+  { stars: 5, text: '$80 well spent. I hope most of it goes to the maker.' },
+  { stars: 4, text: 'My dog destroyed it in nine seconds. Great value.' },
+  { stars: 5, text: 'You can tell it was made with love. It says so on the label.' },
+  { stars: 2, text: 'Arrived slightly damp. Salty, too.' },
+  { stars: 5, text: 'Bought one for every room. I live alone.' },
+  { stars: 1, text: 'I ordered a toaster.' },
+];
+
+function todaysReviews() {
+  const fitting = REVIEWS_OF_TODAY.filter(review => review.applies());
+  const aboutToday = fitting[Math.floor(Math.random() * fitting.length)];
+  const general = GENERAL_REVIEWS[(game.day - 1) % GENERAL_REVIEWS.length];
+  return aboutToday ? [aboutToday, general] : [general];
+}
+
+const formatReview = ({ stars, text }) => `${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}\n"${text}"`;
+
 // ---- Game state ----
 
 // For playtesting, index.html#day4 starts on day 4.
@@ -581,13 +740,19 @@ function newGame() {
     made: 0, // by you, today
     workerMade: 0, // today
     totalMade: 0, // by everyone, on all days
+    mistakesToday: 0,
+    order: null, // today's special order, see randomOrder()
+    quotaMetWith: 0, // seconds left when the quota was met
     warned: false,
+    cramps: 0, // on all days
+    cruelNights: 0, // spent docking wages or pushing, with any worker
+    said: new Set(), // see pickUnsaid()
     strain: 0, // 0 to 100
     savings: STARTING_SAVINGS,
     hasBrace: false,
     hasBetterHook: false,
     bribesPaid: 0,
-    boughtTonight: null, // name of the store item
+    boughtTonight: null, // name of the store item, kept until the next night
     worker: null, // see hireWorker()
     workersHired: 0,
     playing: false,
@@ -596,19 +761,22 @@ function newGame() {
     switchSeconds: 0,
     plushieName: null, // the one being made
     stitchesDone: 0, // on that plushie
+    plushieMistakes: 0, // on that plushie
+    plushieSeconds: 0, // spent on that plushie
     minigame: null, // see each minigame's start()
   };
 }
 
 const currentPlushie = () => PLUSHIES[game.plushieName];
 const madeToday = () => game.made + game.workerMade;
-const quotaJustMet = () => madeToday() === game.quota;
 const canBeWarned = () => !game.warned && game.day <= LAST_WARNING_DAY;
 const inputBlocked = () => !game.playing || game.crampSeconds > 0 || game.switchSeconds > 0;
 
 function startPlushie() {
   game.plushieName = plushieNameFor(game.day, game.made);
   game.stitchesDone = 0;
+  game.plushieMistakes = 0;
+  game.plushieSeconds = 0;
   game.switchSeconds = SWITCH_SECONDS;
   game.minigame = currentPlushie().start();
 }
@@ -616,32 +784,49 @@ function startPlushie() {
 // ---- Results: every minigame reports through these ----
 
 const STITCHES_GAINED = { perfect: 2, good: 1, miss: -1 };
-const STITCH_MESSAGES = { perfect: 'Perfect! Two stitches.', good: 'Stitch.', miss: 'Dropped a stitch.' };
-const QUOTA_MET_MESSAGE = 'Quota met. Rest or overtime?';
 
 function finishStitch(result) {
   const { stitchesNeeded, strainPerStitch } = currentPlushie();
-  const strain = result === 'miss' ? strainPerStitch * 2 : strainPerStitch;
   game.stitchesDone = Math.max(0, game.stitchesDone + STITCHES_GAINED[result]);
-  if (game.stitchesDone >= stitchesNeeded) finishPlushie('Plushie finished!', strain);
-  else recordWork(STITCH_MESSAGES[result], strain);
+  if (result === 'miss') recordMistake('Dropped a stitch.', strainPerStitch * 2);
+  else if (game.stitchesDone >= stitchesNeeded) finishPlushie('Plushie finished!', strainPerStitch);
+  else recordWork(result === 'perfect' ? 'Perfect! Two stitches.' : 'Stitch.', strainPerStitch);
 }
 
 function finishPlushie(message, strain) {
+  if (canFillOrder()) {
+    game.order.filled = true;
+    message = 'Special order filled!';
+  }
   game.made++;
-  game.totalMade++;
   startPlushie();
-  recordWork(quotaJustMet() ? QUOTA_MET_MESSAGE : message, strain);
+  recordWork(countPlushie(message), strain);
+}
+
+// Call after adding a plushie, by you or the worker. Returns the message to show.
+function countPlushie(message) {
+  game.totalMade++;
+  if (madeToday() !== game.quota) return message;
+  game.quotaMetWith = game.secondsLeft;
+  return 'Quota met. Rest or overtime?';
+}
+
+function recordMistake(message, strain) {
+  game.plushieMistakes++;
+  game.mistakesToday++;
+  recordWork(message, strain);
 }
 
 function recordWork(message, strain) {
   game.strain = Math.min(100, Math.max(0, game.strain + braceStrain(strain)));
   if (game.strain >= 100) {
+    game.cramps++;
     game.crampSeconds = CRAMP_SECONDS;
-    message = 'Your wrist cramps up!';
+    message = `Your wrist cramps up! (${game.cramps}/${CRAMP_LIMIT})`;
   }
   byId('message').textContent = message;
   draw();
+  if (game.cramps >= CRAMP_LIMIT) showWristsMemo();
 }
 
 // ---- Drawing ----
@@ -712,6 +897,8 @@ function drawButtons([leftLabel, rightLabel]) {
 function drawFrame() {
   byId('clock').textContent = `${Math.ceil(game.secondsLeft)}s`;
   byId('strain').value = game.strain;
+  byId('order').hidden = !game.order;
+  if (game.order) byId('order').textContent = orderStatus(game.order);
   drawWorker();
   document.body.classList.toggle('input-blocked', game.crampSeconds > 0 || game.switchSeconds > 0);
   currentPlushie().drawFrame?.();
@@ -733,11 +920,13 @@ function update(seconds) {
   const isResting = !game.minigame.holding; // pulling the octopus's yarn is work
   if (isResting) game.strain = Math.max(0, game.strain - STRAIN_RECOVERY * seconds);
   game.switchSeconds -= seconds;
+  if (game.switchSeconds <= 0) game.plushieSeconds += seconds;
   if (game.crampSeconds > 0) recoverFromCramp(seconds);
   else currentPlushie().update?.(seconds);
   updateWorker(seconds);
   drawFrame();
-  if (game.secondsLeft === 0) endDay();
+  const stillEmployed = game.playing; // the last cramp ends the run mid-shift
+  if (stillEmployed && game.secondsLeft === 0) endDay();
 }
 
 function recoverFromCramp(seconds) {
@@ -748,6 +937,8 @@ function recoverFromCramp(seconds) {
 function startDay() {
   game.made = 0;
   game.workerMade = 0;
+  game.mistakesToday = 0;
+  game.order = randomOrder();
   game.secondsLeft = shiftSeconds(game.day);
   game.crampSeconds = 0;
   game.playing = true;
@@ -760,20 +951,22 @@ function startDay() {
 
 function endDay() {
   game.playing = false;
-  const { day, quota, worker } = game;
+  const { day, quota } = game;
   const made = madeToday();
   const missedQuota = made < quota;
   if (missedQuota && !canBeWarned()) return showFiredMemo();
 
-  const payslip = payslipFor(day, made, quota, worker);
+  const payslip = payslipFor(game, made);
   for (const { amount } of payslip) game.savings += amount;
   if (game.savings < 0) return showEvictedMemo(payslip);
 
+  const remark = missedQuota ? null : pickUnsaid(MANAGEMENT_REMARKS)?.text();
+  const reviews = todaysReviews();
   if (missedQuota) game.warned = true;
   else game.quota = nextQuota(quota, made);
   const workerNews = settleWorker();
   prepareNextDay();
-  showDayCompleteMemo({ day, made, quota, missedQuota, payslip, workerNews });
+  showDayCompleteMemo({ day, made, quota, missedQuota, remark, payslip, workerNews, reviews });
 }
 
 function prepareNextDay() {
@@ -806,17 +999,43 @@ function quotaVerdict(made, quota) {
   return 'You met the quota exactly. We noticed.';
 }
 
-function showDayCompleteMemo({ day, made, quota, missedQuota, payslip, workerNews }) {
-  const paragraphs = [quotaVerdict(made, quota), 'Your shift is now 5 seconds longer, unpaid.'];
+function showDayCompleteMemo({ day, made, quota, missedQuota, remark, payslip, workerNews, reviews }) {
+  const paragraphs = [quotaVerdict(made, quota)];
+  if (remark) paragraphs.push(remark);
+  paragraphs.push('Your shift is now 5 seconds longer, unpaid.');
   if (workerNews) paragraphs.push(workerNews);
   if (game.day < PLUSHIE_NAMES.length) {
     paragraphs.push(`New product: ${PLUSHIES[PLUSHIE_NAMES[game.day]].announcement}`);
+  }
+  if (game.day === FIRST_ORDER_DAY) {
+    paragraphs.push('Customers can now place special orders, shown above your shelf. Fill one for a bonus.');
   }
   showMemo({
     title: missedQuota ? 'Official warning' : `Day ${day} complete`,
     paragraphs,
     payslip,
+    button: 'Read the reviews',
+    onContinue: () => showReviewsMemo(reviews),
+  });
+}
+
+function showReviewsMemo(reviews) {
+  showMemo({
+    title: 'Customer reviews',
+    paragraphs: reviews.map(formatReview),
     button: 'Visit the company store',
+    onContinue: showOfferOrStore,
+  });
+}
+
+function showOfferOrStore() {
+  const offer = pickUnsaid(OFFERS);
+  if (!offer) return showStoreMemo();
+  showMemo({
+    title: offer.title(),
+    paragraphs: [offer.text()],
+    choices: [{ label: offer.accept, description: offer.warning, enabled: true, onChoose: offer.onAccept }],
+    button: 'Not today',
     onContinue: showStoreMemo,
   });
 }
@@ -872,28 +1091,95 @@ function showWorkerMemo() {
   });
 }
 
+// ---- Endings ----
+
+const ENDING_COUNT = 5;
+
+function showEnding({ title, paragraphs, payslip, button }) {
+  game.playing = false;
+  const summary = `Day ${game.day}. ${game.totalMade} plushies. One of ${ENDING_COUNT} endings.`;
+  showMemo({ title, paragraphs: [...paragraphs, summary], payslip, button, onContinue: restart });
+}
+
 function showFiredMemo() {
-  showMemo({
+  showEnding({
     title: 'Position eliminated',
     paragraphs: [
-      `You made ${madeToday()} of ${game.quota} plushies on day ${game.day}.`,
-      `Management thanks you for your ${game.totalMade} plushies. Each one will be sold as "made with love".`,
+      `You made ${madeToday()} of ${game.quota} plushies.`,
+      'Management thanks you for your work. Every plushie will be sold as "made with love".',
     ],
     button: 'Reapply for your job',
-    onContinue: restart,
   });
 }
 
 function showEvictedMemo(payslip) {
-  showMemo({
+  showEnding({
     title: 'Evicted',
     paragraphs: [
-      `You worked all of day ${game.day} and still couldn't make rent.`,
+      "You worked the whole shift and still couldn't make rent.",
       'Management reminds you that sleeping under your desk is a paid benefit. You pay.',
     ],
     payslip,
     button: 'Start over',
-    onContinue: restart,
+  });
+}
+
+function showWristsMemo() {
+  showEnding({
+    title: 'Early retirement',
+    paragraphs: [
+      `That was cramp number ${CRAMP_LIMIT}. Your wrists have resigned without notice.`,
+      'Your leaving gift is a plushie. You made it. It has been taken out of your pay.',
+    ],
+    button: 'Grow new wrists',
+  });
+}
+
+function showUnionMemo() {
+  showEnding({
+    title: 'Hooks down',
+    paragraphs: [
+      `You and ${game.worker.name} put down your hooks. Then the next table does. Then the whole floor.`,
+      'By Friday there are chairs with backs, a quota people can meet, and rent you can pay.',
+      'Management calls it a dark day. The plushies look happier already.',
+    ],
+    button: 'Clock in, 9 to 5',
+  });
+}
+
+function showPromotionMemo() {
+  const { quota } = game;
+  showMemo({
+    title: 'Your first decision',
+    paragraphs: ['A new worker has started at your old table. Set their quota.'],
+    choices: [
+      {
+        label: `${quota} plushies`,
+        description: 'The same as yours.',
+        enabled: true,
+        onChoose: () => showPromotedMemo(`You set the quota at ${quota}. Head office thanked you for your input and made it ${quota * 2}.`),
+      },
+      {
+        label: `${quota * 2} plushies`,
+        description: 'You managed. Nearly.',
+        enabled: true,
+        onChoose: () => showPromotedMemo(`You set the quota at ${quota * 2}. Head office says you're a natural.`),
+      },
+    ],
+    button: 'Ask what is fair',
+    onContinue: () => showPromotedMemo(`Nobody in the office knew the word. The quota is ${quota * 2}.`),
+  });
+}
+
+function showPromotedMemo(decision) {
+  showEnding({
+    title: 'Management',
+    paragraphs: [
+      decision,
+      'Downstairs, someone reads a memo: "Welcome to the team! Meet the daily quota or lose the job."',
+      'Your wrists feel wonderful.',
+    ],
+    button: 'Start at the bottom',
   });
 }
 
