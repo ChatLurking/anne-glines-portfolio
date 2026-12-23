@@ -326,6 +326,7 @@ const cat = {
   },
 
   update(seconds) {
+    if (inputBlocked()) return; // arrows held during a pause count once it ends
     const { heldArrows } = game.minigame;
     const distance = cat.arrowKeySpeed * seconds;
     const dx = heldArrows.has('ArrowRight') - heldArrows.has('ArrowLeft');
@@ -531,7 +532,8 @@ function updateWorker(seconds) {
   if (worker.bearProgress < 1) return;
   worker.bearProgress = 0;
   game.workerMade++;
-  byId('message').textContent = countPlushie(`${worker.name} finished a bear.`);
+  const message = countPlushie(`${worker.name} finished a bear.`);
+  if (game.crampSeconds <= 0) byId('message').textContent = message;
   draw();
 }
 
@@ -1095,9 +1097,9 @@ function showWorkerMemo() {
 
 const ENDING_COUNT = 5;
 
-function showEnding({ title, paragraphs, payslip, button }) {
+function showEnding({ title, paragraphs, payslip, button, day = game.day }) {
   game.playing = false;
-  const summary = `Day ${game.day}. ${game.totalMade} plushies. One of ${ENDING_COUNT} endings.`;
+  const summary = `Day ${day}. ${game.totalMade} plushies. One of ${ENDING_COUNT} endings.`;
   showMemo({ title, paragraphs: [...paragraphs, summary], payslip, button, onContinue: restart });
 }
 
@@ -1144,6 +1146,7 @@ function showUnionMemo() {
       'Management calls it a dark day. The plushies look happier already.',
     ],
     button: 'Clock in, 9 to 5',
+    day: game.day - 1, // offered at night, after the day moved on
   });
 }
 
@@ -1180,6 +1183,7 @@ function showPromotedMemo(decision) {
       'Your wrists feel wonderful.',
     ],
     button: 'Start at the bottom',
+    day: game.day - 1, // offered at night, after the day moved on
   });
 }
 
@@ -1252,7 +1256,11 @@ function sideForKey(code) {
 }
 
 function listenToButton(button, side) {
-  button.addEventListener('pointerdown', () => press(side));
+  button.addEventListener('pointerdown', event => {
+    button.setPointerCapture(event.pointerId); // letting go counts even after sliding off the button
+    press(side);
+  });
+  button.addEventListener('pointerup', release);
   button.addEventListener('contextmenu', event => event.preventDefault()); // long press on phones
   button.addEventListener('click', event => {
     const fromScreenReader = event.detail === 0;
@@ -1266,20 +1274,17 @@ listenToButton(byId('left'), LEFT);
 listenToButton(byId('right'), RIGHT);
 
 document.querySelector('main').addEventListener('pointerdown', event => {
-  if (!inputBlocked()) currentPlushie().dragStart?.(event);
+  if (game.playing) currentPlushie().dragStart?.(event);
 });
 addEventListener('pointermove', event => currentPlushie().dragMove?.(event));
-addEventListener('pointerup', event => {
-  currentPlushie().dragEnd?.(event);
-  release();
-});
+addEventListener('pointerup', event => currentPlushie().dragEnd?.(event));
 addEventListener('pointercancel', cancelInput);
 addEventListener('blur', cancelInput);
 
 addEventListener('keydown', event => {
   if (!game.playing || !GAME_KEYS.includes(event.code)) return;
   event.preventDefault();
-  if (event.repeat || inputBlocked()) return;
+  if (event.repeat) return;
   const plushie = currentPlushie();
   if (plushie.keyDown) plushie.keyDown(event.code);
   else if (event.code !== 'ArrowUp' && event.code !== 'ArrowDown') press(sideForKey(event.code));
